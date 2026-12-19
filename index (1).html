@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIU STRANGERS | Student Login</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#080e1c;color:#f7f9ff;min-height:100vh;padding:22px;display:flex;align-items:center;justify-content:center}.wrap{width:100%;max-width:480px}.brand{font-size:17px;letter-spacing:1.5px;color:#9bbcff;margin-bottom:30px}.card{background:#121e34;border:1px solid #293b5c;border-radius:22px;padding:28px;box-shadow:0 18px 55px #0005}h1{font-size:30px;margin-bottom:10px}p{color:#b8c4d9;line-height:1.6;margin-bottom:22px}.tabs{display:flex;gap:8px;margin-bottom:20px}.tabs button{flex:1;background:#243653;color:#dce7ff;border:0;border-radius:10px;padding:12px;font-weight:700}.tabs button.active{background:linear-gradient(100deg,#4388ff,#7957ee);color:white}label{display:block;color:#dce7ff;font-size:14px;margin:14px 0 7px}input{width:100%;padding:14px;border:1px solid #3a4d6e;border-radius:10px;background:#0b1426;color:white;font-size:16px;outline:none}input:focus{border-color:#6798ff}.primary{width:100%;border:0;border-radius:11px;padding:15px;margin-top:20px;background:linear-gradient(100deg,#4388ff,#7957ee);color:white;font-size:16px;font-weight:700}.secondary{width:100%;border:1px solid #405477;border-radius:11px;padding:13px;margin-top:10px;background:#20324e;color:white;font-weight:700}.msg{margin-top:16px;padding:12px;border-radius:10px;display:none;line-height:1.5;font-size:14px}.msg.show{display:block}.ok{background:#123c30;color:#b8f5d8}.err{background:#4a2028;color:#ffd2d8}.small{font-size:12px;color:#93a4c0;margin-top:18px;margin-bottom:0}.hidden{display:none}.welcome{text-align:center}.welcome h2{margin:10px 0}.pill{display:inline-block;padding:7px 12px;background:#153b32;color:#baf2d7;border-radius:30px;font-size:12px;margin:10px 0 18px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="brand">DIU STRANGERS · CAMPUS COMMUNITY</div>
+<section class="card" id="authCard">
+<h1>Welcome</h1>
+<p>Sign in with your DIU student email to access the campus community preview.</p>
+<div class="tabs"><button id="loginTab" class="active" type="button" onclick="setMode('login')">Log In</button><button id="registerTab" type="button" onclick="setMode('register')">Create Account</button></div>
+<form id="authForm">
+<label for="email">DIU student email</label><input id="email" type="email" placeholder="your-id@diu.edu.bd" autocomplete="email" required>
+<label for="password">Password</label><input id="password" type="password" placeholder="At least 6 characters" minlength="6" autocomplete="current-password" required>
+<button class="primary" id="submitBtn" type="submit">Log In</button>
+</form>
+<button class="secondary" id="resendBtn" type="button" onclick="resendVerification()" style="display:none">Resend verification email</button>
+<div id="message" class="msg" role="status"></div>
+<p class="small">Only addresses ending in @diu.edu.bd are accepted. Email verification confirms access to the mailbox; it does not independently confirm current student enrollment. This is an independent student project, not an official DIU service.</p>
+</section>
+<section class="card welcome hidden" id="welcomeCard">
+<div class="pill">EMAIL VERIFIED</div><h1>You're signed in!</h1><p id="userEmail"></p><h2>Campus Community Preview</h2><p>Account access is ready. Community features will only be added with clear safety rules, reporting, blocking and active moderation.</p><button class="secondary" onclick="logout()">Log Out</button>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyCESjBuMGs6dJ0QK1Ii8QMVmVpLnRW3zCc",
+ authDomain:"diu-strangers.firebaseapp.com",
+ projectId:"diu-strangers",
+ storageBucket:"diu-strangers.firebasestorage.app",
+ messagingSenderId:"727328872145",
+ appId:"1:727328872145:web:38c834d7930e9d28b757f0",
+ measurementId:"G-ERW3G55GDW"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+let mode='login';
+const form=document.getElementById('authForm'), message=document.getElementById('message');
+function showMessage(text,type='err'){message.textContent=text;message.className='msg show '+(type==='ok'?'ok':'err')}
+function clearMessage(){message.textContent='';message.className='msg'}
+function setMode(next){mode=next;clearMessage();document.getElementById('loginTab').classList.toggle('active',mode==='login');document.getElementById('registerTab').classList.toggle('active',mode==='register');document.getElementById('submitBtn').textContent=mode==='login'?'Log In':'Create Account';document.getElementById('password').autocomplete=mode==='login'?'current-password':'new-password';document.getElementById('resendBtn').style.display='none'}
+function validDiuEmail(email){return /^[^\s@]+@diu\.edu\.bd$/i.test(email)}
+form.addEventListener('submit',async e=>{e.preventDefault();clearMessage();const email=document.getElementById('email').value.trim().toLowerCase();const password=document.getElementById('password').value;if(!validDiuEmail(email)){showMessage('Please use a valid DIU email ending with @diu.edu.bd.');return}const btn=document.getElementById('submitBtn');btn.disabled=true;btn.textContent='Please wait...';try{if(mode==='register'){const cred=await auth.createUserWithEmailAndPassword(email,password);await cred.user.sendEmailVerification();showMessage('Account created. Check your DIU inbox and verify your email, then return here and log in.','ok');await auth.signOut();document.getElementById('resendBtn').style.display='block'}else{const cred=await auth.signInWithEmailAndPassword(email,password);await cred.user.reload();if(!cred.user.emailVerified){await auth.signOut();showMessage('Your email is not verified yet. Open the verification email sent by Firebase, then log in again.');document.getElementById('resendBtn').style.display='block'}else{showWelcome(cred.user.email)}}}catch(err){let msg='Something went wrong. Please try again.';if(err.code==='auth/email-already-in-use')msg='This email already has an account. Please log in.';else if(err.code==='auth/weak-password')msg='Use a password with at least 6 characters.';else if(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'||err.code==='auth/user-not-found')msg='Email or password is incorrect.';else if(err.code==='auth/too-many-requests')msg='Too many attempts. Please wait and try again.';else if(err.code==='auth/network-request-failed')msg='Network problem. Check your internet connection.';else msg=err.message;showMessage(msg)}finally{btn.disabled=false;btn.textContent=mode==='login'?'Log In':'Create Account'}});
+async function resendVerification(){clearMessage();const email=document.getElementById('email').value.trim().toLowerCase();const password=document.getElementById('password').value;if(!validDiuEmail(email)||!password){showMessage('Enter your DIU email and password first.');return}try{const cred=await auth.signInWithEmailAndPassword(email,password);await cred.user.sendEmailVerification();await auth.signOut();showMessage('A new verification email has been sent. Check your inbox and spam folder.','ok')}catch(e){showMessage('Could not resend. Check your email and password, then try again.')}}
+function showWelcome(email){document.getElementById('authCard').classList.add('hidden');document.getElementById('welcomeCard').classList.remove('hidden');document.getElementById('userEmail').textContent=email}
+async function logout(){await auth.signOut();document.getElementById('welcomeCard').classList.add('hidden');document.getElementById('authCard').classList.remove('hidden');setMode('login')}
+auth.onAuthStateChanged(async user=>{if(user){await user.reload();if(user.emailVerified)showWelcome(user.email);else await auth.signOut()}});
+</script>
+</body>
+</html>
