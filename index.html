@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIU Strangers</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #080e1c;
+  color: white;
+  min-height: 100vh;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 8%;
+  border-bottom: 1px solid #24314a;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.logo span {
+  color: #659cff;
+}
+
+nav small {
+  color: #9eabc2;
+}
+
+.hero {
+  text-align: center;
+  padding: 90px 20px 65px;
+}
+
+.tag {
+  color: #69a5ff;
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+h1 {
+  font-size: clamp(42px, 8vw, 68px);
+  margin: 24px 0;
+}
+
+h1 span {
+  color: #659cff;
+}
+
+.hero p {
+  color: #aab6ca;
+  line-height: 1.8;
+  max-width: 480px;
+  margin: auto;
+}
+
+button {
+  border: none;
+  padding: 15px 27px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.start {
+  background: linear-gradient(120deg,#438aff,#805cf5);
+  color: white;
+  margin-top: 30px;
+}
+
+.start:hover {
+  opacity: .85;
+}
+
+.features {
+  max-width: 950px;
+  margin: 35px auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
+}
+
+.feature {
+  background: #111d32;
+  padding: 25px;
+  border: 1px solid #263956;
+  border-radius: 15px;
+}
+
+.feature h3 {
+  margin: 12px 0;
+}
+
+.feature p {
+  color: #aab6ca;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.demo {
+  display: none;
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 25px;
+  background: #111d32;
+  border: 1px solid #263956;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.demo p {
+  color: #aab6ca;
+  margin: 15px 0;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  color: #8290a8;
+  font-size: 13px;
+  border-top: 1px solid #24314a;
+}
+
+@media(max-width:650px) {
+  .features {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    padding-top: 65px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">DIU <span>STRANGERS</span></div>
+  <small>Campus Community</small>
+</nav>
+
+<section class="hero">
+
+  <div class="tag">ONE CAMPUS. NEW CONNECTIONS.</div>
+
+  <h1>
+    Meet Someone<br>
+    <span>New.</span>
+  </h1>
+
+  <p>
+    Two strangers, one conversation.
+    Discover new campus connections
+    through random conversations.
+  </p>
+
+  <button class="start" onclick="startDemo()">
+    Start Exploring →
+  </button>
+
+</section>
+
+<section class="features">
+
+  <div class="feature">
+    <div>🎲</div>
+    <h3>Random Matching</h3>
+    <p>
+      A random matching concept
+      without department preferences.
+    </p>
+  </div>
+
+  <div class="feature">
+    <div>🔒</div>
+    <h3>Privacy First</h3>
+    <p>
+      Protect personal information
+      and keep private details private.
+    </p>
+  </div>
+
+  <div class="feature">
+    <div>🛡️</div>
+    <h3>Safe Community</h3>
+    <p>
+      Reporting, blocking and
+      moderation are essential.
+    </p>
+  </div>
+
+</section>
+
+<section class="demo" id="demo">
+
+  <h2>Welcome to DIU Strangers!</h2>
+
+  <p>
+    This is the first interactive prototype.
+    Real stranger matching is not connected yet.
+  </p>
+
+  <button class="start" onclick="alert('Demo mode only. No real users are connected.')">
+    Preview Chat
+  </button>
+
+  <br><br>
+
+  <button onclick="closeDemo()" style="background:#263956;color:white">
+    Close
+  </button>
+
+</section>
+
+<footer>
+  <p>DIU STRANGERS © 2026</p>
+  <br>
+  One Campus. Two Strangers. Endless Conversations.
+  <br><br>
+  Independent student project · Not an official DIU service
+</footer>
+
+<script>
+
+function startDemo() {
+  document.getElementById("demo").style.display = "block";
+  document.getElementById("demo").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function closeDemo() {
+  document.getElementById("demo").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
